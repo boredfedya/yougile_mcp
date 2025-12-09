@@ -1,4 +1,4 @@
 # yougile-mcp
 
-##by
-#Kolesnikov
+## by
+# Kolesnikov
