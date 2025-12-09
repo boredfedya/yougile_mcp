@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+mcp
+python-dotenv
+fastmcp==0.1.0 
