@@ -5,7 +5,6 @@ from .yougile import (
     get_yougile_tasks_summary,
 )
 
-# Оставляем только переменную, НО БЕЗ автоматической регистрации!
 mcp = None
 
 

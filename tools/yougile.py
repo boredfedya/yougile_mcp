@@ -54,7 +54,7 @@ class CreateTaskRequest(BaseModel):
         examples=["Необходимо создать сервер с двумя tools: создание задачи и получение сводки"]
     )
     columnId: str = Field(
-        default=None,
+        default=os.getenv("COLUMN_ID"),
         description="ID колонки (статуса) в которую добавить задачу",
         pattern=r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
         examples=["a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
@@ -172,7 +172,6 @@ class YougileClient:
     ) -> List[Dict[str, Any]]:
         """Получить список задач"""
         params = {
-            #"companyId": self.company_id,
             "limit": limit
         }
         if column_id:
@@ -194,21 +193,13 @@ def get_credentials() -> YougileAuth:
     - YOUGILE_COMPANY_ID: ID компании
     """
     api_key = os.getenv("YOUGILE_API_KEY")
-    #company_id = os.getenv("YOUGILE_COMPANY_ID")
-
     if not api_key:
         raise ValueError(
             "Не найден YOUGILE_API_KEY в переменных окружения. "
             "Установите: export YOUGILE_API_KEY='ваш_ключ'"
         )
 
-    # if not company_id:
-    #     raise ValueError(
-    #         "Не найден YOUGILE_COMPANY_ID в переменных окружения. "
-    #         "Установите: export YOUGILE_COMPANY_ID='id_компании'"
-    #     )
-
-    return YougileAuth(api_key=api_key)#, company_id=company_id)
+    return YougileAuth(api_key=api_key)
 
 def format_task_summary(task: Dict[str, Any]) -> str:
     """Форматировать задачу для вывода"""
@@ -241,7 +232,7 @@ def format_task_summary(task: Dict[str, Any]) -> str:
 
 async def create_yougile_task(
     title: str,
-    column_id: str,
+    column_id: str | None = None,
     description: str = "",
     assigned: Optional[List[str]] = None,
     deadline: Optional[int] = None,
@@ -273,7 +264,9 @@ async def create_yougile_task(
         ... )
     """
     try:
-        # Валидация входных данных
+
+        if not column_id:
+            column_id = os.getenv("COLUMN_ID")
 
         task_request = CreateTaskRequest(
             title=title,
@@ -285,13 +278,10 @@ async def create_yougile_task(
             tags=tags
         )
 
-        # Получение credentials
         auth = get_credentials()
 
-        # Создание клиента и выполнение запроса
-        client = YougileClient(auth.api_key)#, auth.company_id)
+        client = YougileClient(auth.api_key)
 
-        # Подготовка данных для API (преобразуем snake_case в camelCase)
         api_data = {
             "title": task_request.title,
             "columnId": task_request.columnId
