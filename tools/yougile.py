@@ -274,6 +274,7 @@ async def create_yougile_task(
     """
     try:
         # Валидация входных данных
+
         task_request = CreateTaskRequest(
             title=title,
             columnId=column_id,

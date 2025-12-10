@@ -21,6 +21,7 @@ venv.bak/
 .idea/
 *.swp
 *.swo
+*.xml
 
 # System
 .DS_Store
