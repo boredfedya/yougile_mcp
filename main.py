@@ -1,5 +1,5 @@
 """
-Yougile MCP Server — совместим с fastmcp 2.13.3
+Yougile MCP Server
 """
 
 from fastmcp import FastMCP
