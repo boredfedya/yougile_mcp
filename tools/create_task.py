@@ -1,6 +1,6 @@
 """
-Yougile MCP Tools
-Инструменты для работы с Yougile через MCP
+Yougile Create Task Tool
+Инструмент для создания задачи в Yougile через MCP
 """
 
 import os
@@ -21,21 +21,6 @@ class YougileAuth(BaseModel):
         description="Ключ API Yougile. Получить можно через POST /api-v2/auth/keys/get",
         min_length=20,
         examples=["H6HngIA816fpIhY7tBvWx/it3YbVvEt/33Sk8afA39MCR9a"]
-    )
-    #company_id: str = Field(
-    #    ...,
-    #    description="ID компании в формате UUID",
-    #    pattern=r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-    #    examples=["858c5d32-dd93-4d2b-9b9c-aa1ec7007c0c"]
-    #)
-
-class TaskPriority(BaseModel):
-    """Приоритет задачи"""
-    value: Optional[int] = Field(
-        None,
-        ge=0,
-        le=4,
-        description="Приоритет задачи: 0=Без приоритета, 1=Низкий, 2=Средний, 3=Высокий, 4=Критичный"
     )
 
 class CreateTaskRequest(BaseModel):
@@ -66,29 +51,6 @@ class CreateTaskRequest(BaseModel):
     deadline: int | None = Field(default=None, description="Дедлайн в формате Unix timestamp (миллисекунды)")
     priority: int | None = Field(default=None, ge=0, le=4, description="Приоритет: 0-4")
     tags: list[str] | None = Field(default=None, description="Список тегов для задачи")
-
-
-class GetTasksRequest(BaseModel):
-    """Запрос на получение списка задач"""
-    column_id: Optional[str] = Field(
-        None,
-        description="ID колонки для фильтрации задач",
-        pattern=r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    )
-    assigned_to_me: bool = Field(
-        False,
-        description="Получить только задачи, назначенные на текущего пользователя"
-    )
-    include_archived: bool = Field(
-        False,
-        description="Включить архивные задачи в результат"
-    )
-    limit: int = Field(
-        50,
-        ge=1,
-        le=100,
-        description="Максимальное количество задач для получения"
-    )
 
 # ============================================================================
 # HTTP Client для работы с Yougile API
@@ -161,24 +123,7 @@ class YougileClient:
 
     async def create_task(self, task_data: Dict[str, Any]) -> Dict[str, Any]:
         """Создать задачу в Yougile"""
-        # Добавляем company_id к запросу
-        #task_data["companyId"] = self.company_id
         return await self._make_request("POST", "/tasks", json_data=task_data)
-
-    async def get_tasks(
-            self,
-            column_id: Optional[str] = None,
-            limit: int = 50
-    ) -> List[Dict[str, Any]]:
-        """Получить список задач"""
-        params = {
-            "limit": limit
-        }
-        if column_id:
-            params["columnId"] = column_id
-
-        response = await self._make_request("GET", "/tasks", params=params)
-        return response.get("content", [])
 
 # ============================================================================
 # Вспомогательные функции
@@ -190,7 +135,6 @@ def get_credentials() -> YougileAuth:
 
     Требуемые переменные:
     - YOUGILE_API_KEY: Ключ API
-    - YOUGILE_COMPANY_ID: ID компании
     """
     api_key = os.getenv("YOUGILE_API_KEY")
     if not api_key:
@@ -227,7 +171,7 @@ def format_task_summary(task: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 # ============================================================================
-# MCP Tools
+# MCP Tool: Create Task
 # ============================================================================
 
 async def create_yougile_task(
@@ -255,7 +199,7 @@ async def create_yougile_task(
         JSON строка с информацией о созданной задаче или ошибкой
 
     Examples:
-        >>> await create_yougile_task(
+        >>>  create_yougile_task(
         ...     title="Реализовать API",
         ...     column_id="a1b2c3d4-e5f6-7890-abcd-ef1234567890",
         ...     description="Нужно создать REST API для работы с задачами",
@@ -264,7 +208,6 @@ async def create_yougile_task(
         ... )
     """
     try:
-
         if not column_id:
             column_id = os.getenv("COLUMN_ID")
 
@@ -309,94 +252,5 @@ async def create_yougile_task(
 
     except ValueError as e:
         return f"❌ Ошибка валидации или API: {str(e)}"
-    except Exception as e:
-        return f"❌ Неожиданная ошибка: {str(e)}"
-
-async def get_yougile_tasks_summary(
-        column_id: str = None,
-        limit: int = 50
-) -> str:
-    """
-    Получить сводку по задачам в Yougile
-
-    Args:
-        column_id: ID колонки для фильтрации (UUID, опционально)
-        limit: Максимальное количество задач (1-100, по умолчанию 50)
-
-    Returns:
-        Форматированная сводка по задачам или сообщение об ошибке
-
-    Examples:
-        >>> await get_yougile_tasks_summary(limit=10)
-        >>> await get_yougile_tasks_summary(
-        ...     column_id="a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-        ...     limit=20
-        ... )
-    """
-    try:
-        # Валидация
-        if limit < 1 or limit > 100:
-            return "❌ Ошибка: limit должен быть от 1 до 100"
-
-        # Получение credentials
-        auth = get_credentials()
-
-        # Создание клиента и получение задач
-        client = YougileClient(auth.api_key)#, auth.company_id)
-        tasks = await client.get_tasks(column_id=column_id, limit=limit)
-
-        if not tasks:
-            return "📭 Задачи не найдены"
-
-        # Формирование сводки
-        summary_lines = [
-            f"📊 Сводка по задачам (найдено: {len(tasks)})",
-            "=" * 50,
-            ""
-        ]
-
-        # Статистика
-        priority_count = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0}
-        has_deadline = 0
-        has_assigned = 0
-
-        for task in tasks:
-            if task.get('priority') is not None:
-                priority_count[task['priority']] = priority_count.get(task['priority'], 0) + 1
-            if task.get('deadline'):
-                has_deadline += 1
-            if task.get('assigned'):
-                has_assigned += 1
-
-        summary_lines.extend([
-            "📈 Статистика:",
-            f"   Всего задач: {len(tasks)}",
-            f"   С дедлайном: {has_deadline}",
-            f"   С исполнителями: {has_assigned}",
-            "",
-            "🎯 По приоритетам:",
-            f"   Критичный: {priority_count.get(4, 0)}",
-            f"   Высокий: {priority_count.get(3, 0)}",
-            f"   Средний: {priority_count.get(2, 0)}",
-            f"   Низкий: {priority_count.get(1, 0)}",
-            f"   Без приоритета: {priority_count.get(0, 0)}",
-            "",
-            "📝 Задачи:",
-            ""
-        ])
-
-        # Список задач (показываем первые 10)
-        display_tasks = tasks[:10]
-        for i, task in enumerate(display_tasks, 1):
-            summary_lines.append(f"{i}. {format_task_summary(task)}")
-            summary_lines.append("")
-
-        if len(tasks) > 10:
-            summary_lines.append(f"... и еще {len(tasks) - 10} задач(и)")
-
-        return "\n".join(summary_lines)
-
-    except ValueError as e:
-        return f"❌ Ошибка: {str(e)}"
     except Exception as e:
         return f"❌ Неожиданная ошибка: {str(e)}"

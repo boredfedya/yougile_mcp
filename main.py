@@ -12,7 +12,4 @@ tools.mcp = mcp
 tools.register_tools()
 
 if __name__ == "__main__":
-    if "--stdio" in sys.argv:
-        mcp.run(transport="stdio")
-    else:
-        mcp.run(transport="http", host="192.168.4.239", port=8000)
+    mcp.run(transport="streamable-http", host="192.168.4.239", port=8000,stateless_http=True)
