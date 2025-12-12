@@ -2,16 +2,16 @@
   "YOUGILE_API_KEY": {
     "description": "API ключ для доступа к Yougile (получить через POST /api-v2/auth/keys/get)",
     "required": true,
-    "example": "9xuigYcFZN-J0HK+BmUTDySHwZ4QojqShINoE765nw7QLVuHzEDwCOuZmrNMyRBW"
+    "example": "b6aff73d-b85e-4d75123c413-4891-aa1e-"
   },
   "YOUGILE_COMPANY_ID": {
     "description": "ID компании в Yougile",
     "required": true,
-    "example": "6801a7a8-c413-4891-aa1e-fa2d459c1250"
+    "example": "6801a7a8-c413-4891-aa1e-fa2d459c123"
   },
   "COLUMN_ID": {
     "description": "ID колонки на доске Yougile",
     "required": true,
-    "example": "b6aff73d-b85e-4d75-81a3-090680fd199c"
+    "example": "b6aff73d-b85e-4d75-81a3-09068123"
   }
 }

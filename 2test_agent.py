@@ -15,9 +15,9 @@ from a2a.types import (
 
 async def main():
     timeout_config = httpx.Timeout(5 * 60.0)
-    base_url = 'https://5fa23077-f466-44b8-804b-12accf667df6-agent.ai-agent.inference.cloud.ru'
+    base_url = ''
     async with httpx.AsyncClient(timeout=timeout_config) as httpx_client:
-        httpx_client.headers['Authorization'] = 'Bearer 17b83bddd7b3973d249a76ee912d74ed'
+        httpx_client.headers['Authorization'] = 'Bearer <token>'
         resolver = A2ACardResolver(
             httpx_client=httpx_client,
             base_url=base_url,
