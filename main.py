@@ -1,4 +1,4 @@
-from fastmcp import FastMCP
+
 import tools
 import sys
 import logging
@@ -6,8 +6,8 @@ import logging
 # Все логи → stderr, stdout остаётся чистым
 logging.basicConfig(stream=sys.stderr)
 
-mcp = FastMCP("Yougile Task Manager")
 
+from mcp_instance import mcp
 tools.mcp = mcp
 tools.register_tools()
 
