@@ -1,0 +1,9 @@
+id: yougile-mcp
+version: 0.1.0
+title: Yougile MCP Server
+description: MCP сервер, подключающий API Yougile для получения информации о проектах
+tags:
+- project
+- yougile
+- task manager
+license: MIT

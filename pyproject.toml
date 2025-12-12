@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "yougile-mcp"
+version = "0.1.0"
+description = "MCP сервер для интеграции с Yougile"
+
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastmcp = "^0.4.1"
+requests = "*"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -26,7 +26,7 @@ class YougileAuth(BaseModel):
 class GetTasksRequest(BaseModel):
     """Запрос на получение списка задач"""
     column_id: Optional[str] = Field(
-        None,
+        default=os.getenv("COLUMN_ID"),
         description="ID колонки для фильтрации задач",
         pattern=r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
     )

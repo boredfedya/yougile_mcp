@@ -1,0 +1,75 @@
+{
+  "tools": [
+    {
+      "name": "create_yougile_task",
+      "description": "Создать новую задачу в Yougile",
+      "parameters": {
+        "title": {
+          "type": "string",
+          "description": "Название задачи"
+        },
+        "description": {
+          "type": "string",
+          "description": "Подробное описание задачи"
+        },
+        "column_id": {
+          "type": "string",
+          "description": "ID колонки, в которую добавить задачу"
+        },
+        "assigned_user_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Список ID пользователей, назначенных на задачу"
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Приоритет задачи: 0 — нет, 1 — низкий, 2 — средний, 3 — высокий, 4 — критичный"
+        },
+        "deadline": {
+          "type": "integer",
+          "description": "Дедлайн в виде UNIX timestamp (миллисекунды)"
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Информация о созданной задаче",
+          "content": {
+            "application/json": {
+              "example": {
+                "id": "123",
+                "title": "Новая задача",
+                "status": "created"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "get_yougile_tasks_summary",
+      "description": "Получить сводку задач в Yougile",
+      "parameters": {
+        "column_id": {
+          "type": "string",
+          "description": "ID колонки для фильтрации задач (опционально)"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Максимальное количество задач (по умолчанию 50, максимум 100)"
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Текстовая сводка задач",
+          "content": {
+            "application/json": {
+              "example": "📊 Сводка по задачам (найдено: 3)\n1. 📋 Название задачи"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
