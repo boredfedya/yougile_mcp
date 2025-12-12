@@ -12,4 +12,4 @@ tools.mcp = mcp
 tools.register_tools()
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", host="192.168.4.239", port=8000,stateless_http=True)
+    mcp.run(transport="streamable-http", host="0.0.0.0", port=8000,stateless_http=True)
